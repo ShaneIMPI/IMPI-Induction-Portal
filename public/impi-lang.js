@@ -762,6 +762,170 @@ var D = {
   "दहरान एक्सपो, दम्माम और इथरा, दहरान",
   "معارض الظهران، الدمام وإثراء، الظهران"
  ],
+ "Safety File & Accreditation": [
+  "सेफ्टी फाइल और मान्यता",
+  "ملف السلامة والاعتماد"
+ ],
+ "All contractors and service providers must have a valid safety file on site. Health & Safety representatives must be clearly identified and accessible at all times.": [
+  "सभी ठेकेदारों और सेवा देने वालों के पास साइट पर मान्य सेफ्टी फाइल होनी चाहिए। स्वास्थ्य और सुरक्षा प्रतिनिधियों की पहचान साफ होनी चाहिए और उनसे हर समय संपर्क हो सके।",
+  "يجب أن يكون لدى جميع المقاولين ومقدمي الخدمات ملف سلامة ساري المفعول في الموقع. يجب أن يكون ممثلو الصحة والسلامة معروفين بوضوح ويمكن الوصول إليهم في جميع الأوقات."
+ ],
+ "I understand and will ensure my safety file is on site.": [
+  "मैं समझता/समझती हूँ और यह पक्का करूँगा/करूँगी कि मेरी सेफ्टी फाइल साइट पर हो।",
+  "أفهم ذلك وسأتأكد من وجود ملف السلامة الخاص بي في الموقع."
+ ],
+ "I do not need a safety file for this event.": [
+  "इस इवेंट के लिए मुझे सेफ्टी फाइल की ज़रूरत नहीं है।",
+  "لا أحتاج إلى ملف سلامة لهذه الفعالية."
+ ],
+ "Appropriate PPE must be worn at all times in designated areas. Hard hats, reflective vests, safety boots and gloves are required in build-up and breakdown zones.": [
+  "तय जगहों पर हर समय सही PPE पहनना ज़रूरी है। सेटअप और हटाने वाले क्षेत्रों में हार्ड हैट, चमकीली वेस्ट, सेफ्टी बूट और दस्ताने ज़रूरी हैं।",
+  "يجب ارتداء معدات الوقاية الشخصية المناسبة في جميع الأوقات في المناطق المحددة. الخوذة والسترة العاكسة وحذاء السلامة والقفازات مطلوبة في مناطق التركيب والتفكيك."
+ ],
+ "I will wear the required PPE in all designated areas.": [
+  "मैं सभी तय जगहों पर ज़रूरी PPE पहनूँगा/पहनूँगी।",
+  "سأرتدي معدات الوقاية المطلوبة في جميع المناطق المحددة."
+ ],
+ "PPE is optional and only worn when I feel it is necessary.": [
+  "PPE पहनना मेरी मर्ज़ी है, मैं इसे तभी पहनता/पहनती हूँ जब मुझे ज़रूरी लगे।",
+  "معدات الوقاية اختيارية، وأرتديها فقط عندما أشعر أنها ضرورية."
+ ],
+ "Emergency Procedures & Exits": [
+  "आपातकालीन प्रक्रिया और निकास द्वार",
+  "إجراءات الطوارئ والمخارج"
+ ],
+ "Familiarise yourself with all emergency exits, assembly points and evacuation routes. In an emergency: stay calm, do not run, follow marshals' instructions and proceed to the nearest assembly point.": [
+  "सभी आपातकालीन द्वार, असेंबली पॉइंट और निकलने के रास्ते जान लें। आपातकाल में: शांत रहें, दौड़ें नहीं, मार्शल के निर्देश मानें और सबसे नज़दीकी असेंबली पॉइंट पर जाएँ।",
+  "تعرفوا على جميع مخارج الطوارئ ونقاط التجمع ومسارات الإخلاء. في حالة الطوارئ: حافظوا على هدوئكم، ولا تركضوا، واتبعوا تعليمات المشرفين، وتوجهوا إلى أقرب نقطة تجمع."
+ ],
+ "I know the emergency exits and will follow evacuation procedures.": [
+  "मुझे आपातकालीन द्वार पता हैं और मैं बाहर निकलने की प्रक्रिया का पालन करूँगा/करूँगी।",
+  "أعرف مخارج الطوارئ وسأتبع إجراءات الإخلاء."
+ ],
+ "I will decide my own exit route during an emergency.": [
+  "आपातकाल में मैं अपना रास्ता खुद तय करूँगा/करूँगी।",
+  "سأختار طريق خروجي بنفسي أثناء حالة الطوارئ."
+ ],
+ "No open flames or unauthorised heat sources are permitted. Know the location of fire extinguishers. Do not obstruct fire hose reels, extinguishers or fire exits at any time.": [
+  "खुली आग या बिना अनुमति के गर्मी पैदा करने वाले उपकरण मना हैं। अग्निशामक यंत्रों की जगह जान लें। होज़ रील, अग्निशामक यंत्र या फायर एग्ज़िट कभी न रोकें।",
+  "يُمنع اللهب المكشوف ومصادر الحرارة غير المصرح بها. اعرفوا أماكن طفايات الحريق. لا تسدوا بكرات خراطيم الحريق أو الطفايات أو مخارج الحريق في أي وقت."
+ ],
+ "I will not obstruct fire safety equipment and will follow fire procedures.": [
+  "मैं आग बुझाने के उपकरण नहीं रोकूँगा/रोकूँगी और आग से जुड़ी प्रक्रिया का पालन करूँगा/करूँगी।",
+  "لن أسد معدات السلامة من الحرائق وسأتبع إجراءات الحريق."
+ ],
+ "Fire safety equipment can be moved if it is in my way.": [
+  "अगर आग बुझाने का उपकरण मेरे रास्ते में हो, तो उसे हटाया जा सकता है।",
+  "يمكن نقل معدات السلامة من الحرائق إذا كانت تعيق طريقي."
+ ],
+ "Any work above 1.5 metres requires appropriate fall protection. Scaffolding and elevated platforms must be inspected before use. Never work at heights without an approved harness and anchor point.": [
+  "1.5 मीटर से ऊपर के हर काम के लिए गिरने से बचाव के सही साधन ज़रूरी हैं। मचान और ऊँचे प्लेटफॉर्म की इस्तेमाल से पहले जाँच होनी चाहिए। स्वीकृत हार्नेस और एंकर पॉइंट के बिना कभी ऊँचाई पर काम न करें।",
+  "أي عمل على ارتفاع يزيد على 1.5 متر يتطلب حماية مناسبة من السقوط. يجب فحص السقالات والمنصات المرتفعة قبل استخدامها. لا تعملوا أبدًا على ارتفاع دون حزام أمان معتمد ونقطة تثبيت."
+ ],
+ "I will use approved fall protection for any work above 1.5 metres.": [
+  "1.5 मीटर से ऊपर के हर काम के लिए मैं गिरने से बचाव के स्वीकृत साधन इस्तेमाल करूँगा/करूँगी।",
+  "سأستخدم وسائل حماية معتمدة من السقوط في أي عمل يزيد ارتفاعه على 1.5 متر."
+ ],
+ "I can use any available structure as a working platform.": [
+  "मैं किसी भी उपलब्ध ढाँचे को काम करने के प्लेटफॉर्म की तरह इस्तेमाल कर सकता/सकती हूँ।",
+  "يمكنني استخدام أي هيكل متاح كمنصة عمل."
+ ],
+ "Only qualified electricians may work on electrical installations. Do not overload power circuits. Report exposed wiring, damaged equipment or sparking immediately to the safety officer.": [
+  "बिजली का काम केवल योग्य इलेक्ट्रीशियन ही कर सकते हैं। बिजली के सर्किट पर ज़्यादा लोड न डालें। खुले तार, खराब उपकरण या चिंगारी की सूचना तुरंत सेफ्टी ऑफिसर को दें।",
+  "لا يجوز العمل على التركيبات الكهربائية إلا للكهربائيين المؤهلين. لا تحمّلوا الدوائر الكهربائية فوق طاقتها. أبلغوا مسؤول السلامة فورًا عن الأسلاك المكشوفة أو المعدات التالفة أو الشرر."
+ ],
+ "I will report any electrical hazards immediately and not attempt repairs myself.": [
+  "मैं बिजली के हर खतरे की तुरंत सूचना दूँगा/दूँगी और खुद ठीक करने की कोशिश नहीं करूँगा/करूँगी।",
+  "سأبلغ عن أي خطر كهربائي فورًا ولن أحاول إصلاحه بنفسي."
+ ],
+ "Minor electrical issues can be fixed by anyone on site.": [
+  "बिजली की छोटी समस्याएँ साइट पर कोई भी ठीक कर सकता है।",
+  "يمكن لأي شخص في الموقع إصلاح المشكلات الكهربائية البسيطة."
+ ],
+ "Maintain a clean and tidy workspace at all times. All waste must be correctly sorted and disposed of in designated areas. Passageways and emergency routes must remain clear at all times.": [
+  "अपने काम की जगह हर समय साफ रखें। सारे कचरे को सही तरह से अलग करके तय जगहों पर डालें। गलियारे और आपातकालीन रास्ते हर समय खाली रहने चाहिए।",
+  "حافظوا على نظافة مكان العمل وترتيبه في جميع الأوقات. يجب فرز جميع النفايات بشكل صحيح والتخلص منها في الأماكن المخصصة. يجب أن تبقى الممرات ومسارات الطوارئ خالية في جميع الأوقات."
+ ],
+ "I will keep my workspace clean and dispose of waste correctly.": [
+  "मैं अपने काम की जगह साफ रखूँगा/रखूँगी और कचरा सही जगह डालूँगा/डालूँगी।",
+  "سأحافظ على نظافة مكان عملي وأتخلص من النفايات بشكل صحيح."
+ ],
+ "Waste can be left on site for others to clear.": [
+  "कचरा साइट पर छोड़ा जा सकता है ताकि दूसरे उसे साफ करें।",
+  "يمكن ترك النفايات في الموقع ليزيلها الآخرون."
+ ],
+ "Use correct lifting techniques at all times. Bend your knees, keep your back straight and avoid twisting. Request assistance or use mechanical aids for loads exceeding 25kg.": [
+  "सामान हमेशा सही तरीके से उठाएँ। घुटने मोड़ें, पीठ सीधी रखें और शरीर को न मरोड़ें। 25 किलो से ज़्यादा वज़न के लिए मदद माँगें या मशीनी साधन का इस्तेमाल करें।",
+  "استخدموا طرق الرفع الصحيحة في جميع الأوقات. اثنوا الركبتين، وحافظوا على استقامة الظهر، وتجنبوا الالتفاف. اطلبوا المساعدة أو استخدموا وسائل ميكانيكية للأحمال التي تزيد على 25 كغ."
+ ],
+ "I will use correct lifting techniques and request help for heavy loads.": [
+  "मैं सही तरीके से सामान उठाऊँगा/उठाऊँगी और भारी सामान के लिए मदद माँगूँगा/माँगूँगी।",
+  "سأستخدم طرق الرفع الصحيحة وأطلب المساعدة في رفع الأحمال الثقيلة."
+ ],
+ "I can lift any load on my own regardless of weight.": [
+  "मैं कितना भी भारी सामान अकेले उठा सकता/सकती हूँ।",
+  "يمكنني رفع أي حمل بمفردي مهما كان وزنه."
+ ],
+ "All hazards must be reported immediately to the safety officer. Do not attempt to resolve a hazard yourself unless trained to do so. Use the hazard reporting system provided on site.": [
+  "हर खतरे की सूचना तुरंत सेफ्टी ऑफिसर को दें। जब तक आप प्रशिक्षित न हों, तब तक खतरे को खुद ठीक करने की कोशिश न करें। साइट पर दी गई सूचना देने की व्यवस्था का इस्तेमाल करें।",
+  "يجب إبلاغ مسؤول السلامة فورًا عن جميع المخاطر. لا تحاولوا إزالة الخطر بأنفسكم إلا إذا كنتم مدربين على ذلك. استخدموا نظام الإبلاغ عن المخاطر المتوفر في الموقع."
+ ],
+ "I will report all hazards immediately to the safety officer.": [
+  "मैं हर खतरे की सूचना तुरंत सेफ्टी ऑफिसर को दूँगा/दूँगी।",
+  "سأبلغ مسؤول السلامة فورًا عن جميع المخاطر."
+ ],
+ "I will only report hazards that I think are serious.": [
+  "मैं केवल उन्हीं खतरों की सूचना दूँगा/दूँगी जो मुझे गंभीर लगें।",
+  "سأبلغ فقط عن المخاطر التي أعتقد أنها خطيرة."
+ ],
+ "First aid kits and trained first aiders are located throughout the venue. In a medical emergency call the on-site medical team immediately. Do not move an injured person unless they are in immediate danger.": [
+  "पूरे आयोजन स्थल पर फर्स्ट एड किट और प्रशिक्षित प्राथमिक चिकित्सा कर्मी मौजूद हैं। मेडिकल इमरजेंसी में तुरंत साइट की मेडिकल टीम को बुलाएँ। घायल व्यक्ति को न हिलाएँ, जब तक वह तत्काल खतरे में न हो।",
+  "تتوفر حقائب الإسعافات الأولية والمسعفون المدربون في جميع أنحاء الموقع. في حالة الطوارئ الطبية، اتصلوا بالفريق الطبي في الموقع فورًا. لا تحركوا الشخص المصاب إلا إذا كان في خطر مباشر."
+ ],
+ "I know where the first aid stations are and will call for help in an emergency.": [
+  "मुझे पता है कि प्राथमिक चिकित्सा केंद्र कहाँ हैं और आपातकाल में मैं मदद बुलाऊँगा/बुलाऊँगी।",
+  "أعرف أماكن نقاط الإسعافات الأولية وسأطلب المساعدة في حالة الطوارئ."
+ ],
+ "I will handle medical emergencies myself without calling for help.": [
+  "मैं मदद बुलाए बिना मेडिकल इमरजेंसी खुद संभालूँगा/संभालूँगी।",
+  "سأتعامل مع الحالات الطبية الطارئة بنفسي دون طلب المساعدة."
+ ],
+ "All personnel must wear their accreditation badge visibly at all times. Access to restricted areas is permitted only with the correct accreditation. Tailgating through access points is strictly prohibited.": [
+  "सभी कर्मचारियों को अपना पहचान बैज हमेशा ऐसे पहनना चाहिए कि दिखाई दे। प्रतिबंधित क्षेत्रों में केवल सही पहचान बैज के साथ ही जा सकते हैं। प्रवेश द्वार पर किसी के पीछे-पीछे अंदर जाना सख्त मना है।",
+  "يجب على جميع العاملين ارتداء بطاقة التصريح في مكان ظاهر في جميع الأوقات. لا يُسمح بدخول المناطق المحظورة إلا بالتصريح الصحيح. يُمنع منعًا باتًا الدخول خلف شخص آخر عبر نقاط الدخول."
+ ],
+ "I will wear my accreditation badge visibly and only access permitted areas.": [
+  "मैं अपना पहचान बैज दिखाई देने वाली जगह पर पहनूँगा/पहनूँगी और केवल अनुमति वाली जगहों पर जाऊँगा/जाऊँगी।",
+  "سأرتدي بطاقة التصريح في مكان ظاهر ولن أدخل إلا المناطق المسموح بها."
+ ],
+ "I can access any area on site if I am with someone who has access.": [
+  "अगर मैं किसी ऐसे व्यक्ति के साथ हूँ जिसे अनुमति है, तो मैं साइट पर कहीं भी जा सकता/सकती हूँ।",
+  "يمكنني دخول أي منطقة في الموقع إذا كنت مع شخص لديه تصريح."
+ ],
+ "Hot works must take place in the designated hot works area outside the halls. Hot works are only permitted inside the halls where a Hot Work Permit has been obtained from the Safety Manager in advance. Wherever hot work is authorised inside a hall, a trained fire watcher must be stationed in the area for the full duration of the work and for a minimum of 30 minutes after completion, and all flammable materials must be removed or shielded from the area first.": [
+  "हॉट वर्क हॉल के बाहर तय की गई हॉट वर्क की जगह पर ही होना चाहिए। हॉल के अंदर हॉट वर्क की अनुमति तभी है जब सेफ्टी मैनेजर से पहले से हॉट वर्क परमिट लिया गया हो। जहाँ भी हॉल के अंदर हॉट वर्क की अनुमति हो, वहाँ पूरे काम के दौरान और काम खत्म होने के बाद कम से कम 30 मिनट तक एक प्रशिक्षित फायर वॉचर मौजूद रहना चाहिए, और आग पकड़ने वाली सारी चीज़ें पहले हटा दी जाएँ या ढक दी जाएँ।",
+  "يجب تنفيذ الأعمال الساخنة في المنطقة المخصصة لها خارج القاعات. لا يُسمح بالأعمال الساخنة داخل القاعات إلا بعد الحصول مسبقًا على تصريح أعمال ساخنة من مدير السلامة. عند التصريح بأعمال ساخنة داخل القاعة، يجب أن يوجد مراقب حريق مدرب في المنطقة طوال مدة العمل ولمدة 30 دقيقة على الأقل بعد انتهائه، ويجب أولًا إزالة جميع المواد القابلة للاشتعال من المنطقة أو تغطيتها."
+ ],
+ "I will obtain a hot works permit and maintain a fire watch during all hot works.": [
+  "मैं हॉट वर्क परमिट लूँगा/लूँगी और पूरे हॉट वर्क के दौरान आग की निगरानी रखूँगा/रखूँगी।",
+  "سأحصل على تصريح أعمال ساخنة وأوفر مراقبة للحريق أثناء جميع الأعمال الساخنة."
+ ],
+ "Hot works can be carried out without a permit if done quickly.": [
+  "अगर जल्दी किया जाए, तो हॉट वर्क बिना परमिट के किया जा सकता है।",
+  "يمكن تنفيذ الأعمال الساخنة دون تصريح إذا تمت بسرعة."
+ ],
+ "Only use ladders that are in good condition and rated for the load. Ladders must be secured at the top or held at the base by a second person. Never overreach — move the ladder instead.": [
+  "केवल वही सीढ़ी इस्तेमाल करें जो अच्छी हालत में हो और उतना वज़न सह सके। सीढ़ी ऊपर से बँधी हो या कोई दूसरा व्यक्ति उसे नीचे से पकड़े। कभी हद से ज़्यादा न झुकें, इसके बजाय सीढ़ी को खिसकाएँ।",
+  "استخدموا فقط السلالم التي بحالة جيدة والمناسبة للحمل. يجب تثبيت السلم من الأعلى أو أن يمسكه شخص آخر من الأسفل. لا تمدوا أجسامكم أبدًا أكثر من اللازم، بل حركوا السلم."
+ ],
+ "I will inspect ladders before use and ensure they are secured at all times.": [
+  "मैं इस्तेमाल से पहले सीढ़ी की जाँच करूँगा/करूँगी और पक्का करूँगा/करूँगी कि वह हर समय सुरक्षित रूप से टिकी हो।",
+  "سأفحص السلالم قبل استخدامها وأتأكد من تثبيتها في جميع الأوقات."
+ ],
+ "I can use any ladder on site without inspecting it first.": [
+  "मैं साइट पर कोई भी सीढ़ी बिना जाँचे इस्तेमाल कर सकता/सकती हूँ।",
+  "يمكنني استخدام أي سلم في الموقع دون فحصه أولًا."
+ ],
  "Welcome and Your Role": [
   "स्वागत और आपकी भूमिका",
   "الترحيب ودوركم"

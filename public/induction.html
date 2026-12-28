@@ -1465,7 +1465,7 @@ const videoGate = { maxPlayed: 0, src: null, guard: null, lastCheck: 0, opts: nu
 const GENERAL_INDUCTION_VIDEO = 'https://rizcweifbwcnvxgakzfi.supabase.co/storage/v1/object/public/event-files/IMPI-Induction-Video-HQ-clean.mp4';
 
 // Events that must NOT play the general safety video: they have their own
-// Emergency Protocol video (IKTVA_VIDEOS below). Matched on the event name.
+// videos in English, Hindi and Arabic (listed below). Matched on the event name.
 const NO_GENERAL_VIDEO_EVENTS = /IKTVA/i;
 function generalVideoFor(ev) {
   if (ev && NO_GENERAL_VIDEO_EVENTS.test(String(ev.name || ev.event_name || ''))) return null;
@@ -1482,15 +1482,30 @@ const IKTVA_VIDEOS = [
   { code: 'hi', label: 'हिन्दी',   live: true,  src: '/iktva-induction-hi.mp4', backup: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3FUkBdPrItcT8JZEMglFKgcK1U2/58cdfa08-a84d-4b72-9794-a21ef91a0ff3.mp4' },
   { code: 'ar', label: 'العربية', live: true,  src: '/iktva-induction-ar.mp4', backup: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3FUkBdPrItcT8JZEMglFKgcK1U2/a4295ac2-e81d-4246-a054-a6941e4f3352.mp4' }
 ];
+// ── Standard safety video (same 13 topics as every other event) ───────
+const SAFETY_VIDEOS = [
+  { code: 'en', label: 'English', live: true,  src: '/impi-safety-en.mp4', backup: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3FUkBdPrItcT8JZEMglFKgcK1U2/bc2837d7-dbb4-4445-a46f-231e35d821a0.mp4' },
+  { code: 'hi', label: 'हिन्दी',   live: true,  src: '/impi-safety-hi.mp4', backup: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3FUkBdPrItcT8JZEMglFKgcK1U2/412e9a66-b2b5-4c06-8a25-bf5df7d05c50.mp4' },
+  { code: 'ar', label: 'العربية', live: true,  src: '/impi-safety-ar.mp4', backup: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3FUkBdPrItcT8JZEMglFKgcK1U2/fa9fbd38-7d5c-420b-9587-9fc59aae7a59.mp4' }
+];
+// WHICH INDUCTION THE IKTVA EVENT USES:
+//   'safety'    = the standard 13 safety topics (Global Defaults in Admin), like every other event
+//   'emergency' = the 14 Emergency Protocol topics still saved on the event
+const IKTVA_INDUCTION = 'safety';
+function isEmergencySet(list) {
+  return Array.isArray(list) && list.some(function(t) { return /^Alert Levels$/i.test(String(t.title || '').trim()); });
+}
+// The video always matches the topics that are showing.
+function videoSetForTopics() { return isEmergencySet(topics) ? IKTVA_VIDEOS : SAFETY_VIDEOS; }
 function isIktvaEvent(ev) { return !!ev && NO_GENERAL_VIDEO_EVENTS.test(String(ev.name || ev.event_name || '')); }
 // The video in the chosen page language, otherwise English.
 function iktvaVideo() {
-  const list = IKTVA_VIDEOS.filter(function(x) { return x.live; });
+  const list = videoSetForTopics().filter(function(x) { return x.live; });
   const code = (currentLang || 'EN').toLowerCase();
   return list.find(function(x) { return x.code === code; }) || list[0] || null;
 }
 function backupVideoFor(src) {
-  const m = IKTVA_VIDEOS.find(function(x) { return x.src === src; });
+  const m = IKTVA_VIDEOS.concat(SAFETY_VIDEOS).find(function(x) { return x.src === src; });
   return (m && m.backup) || null;
 }
 
@@ -2827,11 +2842,17 @@ async function init() {
   // fetch-based load for anyone who didn't arrive with a cache (direct
   // links, QR codes). Timed out generously so a bad connection degrades
   // gracefully instead of hanging indefinitely.
-  const [designRes, eventRes, topicsRes] = await Promise.all([
+  let [designRes, eventRes, topicsRes] = await Promise.all([
     fetchWithTimeout('/api/design').then(r => r.json()).catch(() => ({})),
     eventId ? fetchWithTimeout('/api/events?id=' + eventId).then(r => r.json()).catch(() => null) : Promise.resolve(null),
     eventId ? fetchWithTimeout('/api/topics?eventId=' + eventId).then(r => r.json()).catch(() => []) : Promise.resolve([])
   ]);
+
+  // IKTVA is set to the standard induction: use the Global Defaults instead of the
+  // emergency topics saved on the event.
+  if (IKTVA_INDUCTION === 'safety' && isEmergencySet(topicsRes)) {
+    topicsRes = await fetchWithTimeout('/api/topics').then(r => r.json()).catch(() => []);
+  }
 
   designSettings = designRes || {};
   applyDesign(designSettings);
