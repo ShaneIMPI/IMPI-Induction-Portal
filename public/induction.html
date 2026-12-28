@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="IMPI Induction"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <title>IMPI Safety Induction Questionnaire</title>
+<script src="/impi-lang.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
@@ -375,6 +376,8 @@ body{background:var(--bg);font-family:var(--fb);min-height:100vh;color:var(--tex
       <button class="lang-btn" onclick="toggleLangMenu()" id="langBtn">🌐 EN ▾</button>
       <div class="lang-dropdown" id="langDropdown">
         <div class="lang-option active" onclick="setLang('EN')"><span class="lang-flag">🇬🇧</span>English</div>
+        <div class="lang-option" onclick="setLang('HI')"><span class="lang-flag">🇮🇳</span>हिन्दी</div>
+        <div class="lang-option" onclick="setLang('AR')"><span class="lang-flag">🇸🇦</span>العربية</div>
         <div class="lang-option" onclick="setLang('AF')"><span class="lang-flag">🇿🇦</span>Afrikaans</div>
         <div class="lang-option" onclick="setLang('ZU')"><span class="lang-flag">🇿🇦</span>isiZulu</div>
         <div class="lang-option" onclick="setLang('SW')"><span class="lang-flag">🇹🇿</span>Swahili</div>
@@ -745,6 +748,9 @@ const LANGS = {
 
     ambulance:'Ambulance / Emergency'
   }},
+  // Hindi and Arabic wording is kept in /impi-lang.js, which covers the whole page.
+  HI: { name:'हिन्दी', flag:'🇮🇳', t:{} },
+  AR: { name:'العربية', flag:'🇸🇦', t:{} },
   AF: { name:'Afrikaans', flag:'🇿🇦', t:{
     step_type:'Kies Induksietipe',
     individual:'Individueel',
@@ -1150,8 +1156,14 @@ function applyI18n() {
 function setLang(code) {
   if (!LANGS[code]) return;
   currentLang = code;
+  if (window.ImpiI18n) { ImpiI18n.save(code); ImpiI18n.set(code); }
   applyI18n();
   closeLangMenu();
+  // Already on the video step: change to the video in the new language.
+  if (videoGateActive && isIktvaEvent(eventData) && !videoWatched) {
+    const src = videoSourceFor(eventData);
+    if (src && videoGate.opts && src !== videoGate.opts.lang_src) showVideoStep(src);
+  }
 }
 
 function toggleLangMenu() {
@@ -1452,16 +1464,39 @@ const videoGate = { maxPlayed: 0, src: null, guard: null, lastCheck: 0, opts: nu
 // overrides this general one for that event only.
 const GENERAL_INDUCTION_VIDEO = 'https://rizcweifbwcnvxgakzfi.supabase.co/storage/v1/object/public/event-files/IMPI-Induction-Video-HQ-clean.mp4';
 
-// Events that must NOT play the general safety video (their own Emergency Protocol
-// induction has no video). Matched on the event name.
+// Events that must NOT play the general safety video: they have their own
+// Emergency Protocol video (IKTVA_VIDEOS below). Matched on the event name.
 const NO_GENERAL_VIDEO_EVENTS = /IKTVA/i;
 function generalVideoFor(ev) {
   if (ev && NO_GENERAL_VIDEO_EVENTS.test(String(ev.name || ev.event_name || ''))) return null;
   return GENERAL_INDUCTION_VIDEO || null;
 }
 
+// ── IKTVA Emergency Protocol video (Forum + Gala Dinner only) ─────────
+// The video follows the page language. To take one language's video off (that
+// language then gets the English video): change  live: true  to  live: false.
+// "src" is the copy in this site's public folder. If that file is missing or
+// fails, "backup" is played instead.
+const IKTVA_VIDEOS = [
+  { code: 'en', label: 'English', live: true,  src: '/iktva-induction-en.mp4', backup: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3FUkBdPrItcT8JZEMglFKgcK1U2/e3828eb8-408c-4d6f-b2df-00659693395c.mp4' },
+  { code: 'hi', label: 'हिन्दी',   live: true,  src: '/iktva-induction-hi.mp4', backup: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3FUkBdPrItcT8JZEMglFKgcK1U2/58cdfa08-a84d-4b72-9794-a21ef91a0ff3.mp4' },
+  { code: 'ar', label: 'العربية', live: true,  src: '/iktva-induction-ar.mp4', backup: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3FUkBdPrItcT8JZEMglFKgcK1U2/a4295ac2-e81d-4246-a054-a6941e4f3352.mp4' }
+];
+function isIktvaEvent(ev) { return !!ev && NO_GENERAL_VIDEO_EVENTS.test(String(ev.name || ev.event_name || '')); }
+// The video in the chosen page language, otherwise English.
+function iktvaVideo() {
+  const list = IKTVA_VIDEOS.filter(function(x) { return x.live; });
+  const code = (currentLang || 'EN').toLowerCase();
+  return list.find(function(x) { return x.code === code; }) || list[0] || null;
+}
+function backupVideoFor(src) {
+  const m = IKTVA_VIDEOS.find(function(x) { return x.src === src; });
+  return (m && m.backup) || null;
+}
+
 function videoSourceFor(ev) {
   let v = ev && ev.induction_video;
+  if (!v && isIktvaEvent(ev)) { const k = iktvaVideo(); return k ? k.src : null; }
   if (!v) return generalVideoFor(ev);
   if (typeof v === 'string') v = { en: v };
   if (typeof v !== 'object') return generalVideoFor(ev);
@@ -1500,6 +1535,7 @@ function showVideoStep(src) {
     continueBtn: document.getElementById('videoContinueBtn'),
     errorBox: document.getElementById('videoError'),
     src: src,
+    lang_src: src,
     onComplete: function() { videoWatched = true; showStep(2); }
   });
 }
@@ -1532,7 +1568,15 @@ function startVideoGate(opts) {
     if (videoGate.maxPlayed > 2) { try { videoEl.currentTime = Math.max(0, videoGate.maxPlayed - 1); } catch (e) {} }
   };
   videoEl.onplaying = function() { errorBox.style.display = 'none'; };
-  videoEl.onerror = function() { errorBox.style.display = 'block'; };
+  videoEl.onerror = function() {
+    const backup = backupVideoFor(opts.src);
+    if (backup) {                                    // own copy failed: carry on from the backup
+      videoGate.src = backup;                        // keeps the point already watched
+      startVideoGate(Object.assign({}, opts, { src: backup }));
+      return;
+    }
+    errorBox.style.display = 'block';
+  };
   videoEl.onratechange = function() { if (videoEl.playbackRate !== 1) videoEl.playbackRate = 1; };
   videoEl.onseeking = function() {
     if (videoEl.currentTime > videoGate.maxPlayed + 0.5) videoEl.currentTime = videoGate.maxPlayed;
@@ -2820,6 +2864,11 @@ async function init() {
   }
 }
 
+// Carry over the language chosen on the home page (or ?lang=ar in a link).
+document.addEventListener('DOMContentLoaded', function() {
+  const c = window.ImpiI18n ? ImpiI18n.saved() : '';
+  if (c && c !== 'EN' && LANGS[c]) setLang(c);
+});
 document.addEventListener('DOMContentLoaded', init);
 </script>
 </body>

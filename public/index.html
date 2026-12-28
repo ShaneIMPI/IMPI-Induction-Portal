@@ -12,6 +12,12 @@
 <meta name="apple-mobile-web-app-title" content="IMPI Induction"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <title>IMPI Safety Induction Portal</title>
+<script src="/impi-lang.js?v=1"></script>
+<style>
+.lang-pick{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 22px;position:relative;z-index:5}
+.lang-pick button{font:700 15px "Montserrat","Poppins","Cairo",sans-serif;padding:11px 20px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:rgba(0,0,0,.45);color:#fff;cursor:pointer}
+.lang-pick button[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
 <link rel="preload" as="image" href="https://rizcweifbwcnvxgakzfi.supabase.co/storage/v1/object/public/event-files/portal/hero_image_url-1779647955077-Designer.png"/>
@@ -497,6 +503,12 @@ img { max-width: 100%; }
       OHSA &amp; POPIA Compliant · Verified Certificates
     </div>
 
+    <div class="lang-pick" id="langPick" data-no-tr role="group" aria-label="Language">
+      <button type="button" data-l="EN" onclick="pickLang('EN')">English</button>
+      <button type="button" data-l="HI" lang="hi" onclick="pickLang('HI')">हिन्दी</button>
+      <button type="button" data-l="AR" lang="ar" onclick="pickLang('AR')">العربية</button>
+    </div>
+
     <h1 id="heroTitle">
       <span class="hero-title-l1" id="heroTitleL1">IMPI Safety</span>
       <span class="hero-title-l2" id="heroTitleL2">Induction Portal</span>
@@ -639,6 +651,19 @@ img { max-width: 100%; }
 </footer>
 
 <script>
+// Language chosen here is carried through to the induction page.
+function pickLang(c) {
+  if (!window.ImpiI18n) return;
+  ImpiI18n.save(c); ImpiI18n.set(c); markLang();
+}
+function markLang() {
+  var c = window.ImpiI18n ? ImpiI18n.lang : 'EN';
+  document.querySelectorAll('#langPick button').forEach(function(b) { b.setAttribute('aria-pressed', b.dataset.l === c); });
+}
+markLang();
+// Coming back with the Back button: match a language changed on the induction page.
+window.addEventListener('pageshow', function() { if (window.ImpiI18n) { ImpiI18n.set(ImpiI18n.saved()); markLang(); } });
+
 var allEvents = [];
 var designSettings = {};
 
