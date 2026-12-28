@@ -1452,17 +1452,25 @@ const videoGate = { maxPlayed: 0, src: null, guard: null, lastCheck: 0, opts: nu
 // overrides this general one for that event only.
 const GENERAL_INDUCTION_VIDEO = 'https://rizcweifbwcnvxgakzfi.supabase.co/storage/v1/object/public/event-files/IMPI-Induction-Video-HQ-clean.mp4';
 
+// Events that must NOT play the general safety video (their own Emergency Protocol
+// induction has no video). Matched on the event name.
+const NO_GENERAL_VIDEO_EVENTS = /IKTVA/i;
+function generalVideoFor(ev) {
+  if (ev && NO_GENERAL_VIDEO_EVENTS.test(String(ev.name || ev.event_name || ''))) return null;
+  return GENERAL_INDUCTION_VIDEO || null;
+}
+
 function videoSourceFor(ev) {
   let v = ev && ev.induction_video;
-  if (!v) return GENERAL_INDUCTION_VIDEO || null;
+  if (!v) return generalVideoFor(ev);
   if (typeof v === 'string') v = { en: v };
-  if (typeof v !== 'object') return GENERAL_INDUCTION_VIDEO || null;
+  if (typeof v !== 'object') return generalVideoFor(ev);
   const ok = function(u) { return typeof u === 'string' && /^(https?:\/\/|\/)/i.test(u.trim()); };
   const lang = (currentLang || 'EN').toLowerCase();
   if (ok(v[lang])) return v[lang].trim();
   if (ok(v.en)) return v.en.trim();
   for (const k in v) { if (ok(v[k])) return v[k].trim(); }
-  return GENERAL_INDUCTION_VIDEO || null;
+  return generalVideoFor(ev);
 }
 
 async function goToVideoGate() {
