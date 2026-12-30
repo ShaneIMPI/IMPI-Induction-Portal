@@ -447,6 +447,7 @@ input[type=color]{width:44px;height:36px;border:1px solid var(--border);border-r
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button class="btn-danger-sm" id="deleteSelectedBtn" style="display:none;padding:8px 16px;font-size:13px" onclick="confirmDeleteSelected()">🗑 Delete Selected (<span id="selectedCount">0</span>)</button>
               <button class="btn-secondary" style="padding:8px 16px;font-size:13px" onclick="exportCSV()">⬇ Export CSV</button>
+              <button class="btn-primary" style="padding:8px 16px;font-size:13px" onclick="exportReportPDF(this)">⬇ Export PDF Report</button>
             </div>
           </div>
           <div class="filter-row">
@@ -1167,6 +1168,213 @@ function exportCSV(){
   a.href=URL.createObjectURL(blob);
   a.download=`completions_${eventName}_${date}.csv`;
   a.click();
+}
+
+/* ── Induction Report PDF ─────────────────────────────────────────────
+   Uses the same event filter and search as the CSV. Summary page first, then
+   a register grouped by company. ID numbers show the last 4 digits only, and
+   emails and phone numbers are left out: the full details stay in the CSV. */
+const REPORT_COMPANY_FIX=[
+  // People who typed something else in the Company box. domain = their email domain.
+  {typed:'SITEMANAGER',domain:'trendex.sa',use:'Trendex'},
+  {typed:'IMPIINTERNATIONAL',use:'IMPI'}
+];
+const rptKey=s=>String(s||'').toUpperCase().replace(/[^\p{L}\p{N}]/gu,'');
+const rptCap=s=>String(s||'').trim().replace(/\s+/g,' ').split(' ').map(w=>w.length>1&&w===w.toUpperCase()&&/[A-Z]/.test(w)?w[0]+w.slice(1).toLowerCase():w).join(' ');
+function rptTrade(s){
+  let t=String(s||'').trim().replace(/\s+/g,' ');
+  if(!t) return '—';
+  t=t.split(' ').map(w=>/^(and|of|the|&)$/i.test(w)?w.toLowerCase():/^(EMS|HSE|IT|AV|CCTV)$/i.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1).toLowerCase()).join(' ');
+  return t==='Workers'?'Worker':t;
+}
+function rptTimeZone(ev){
+  return /saudi|dhahran|dammam|ithra|riyadh|jeddah|iktva/i.test([ev.name,ev.venue,ev.organiser].join(' '))
+    ?{tz:'Asia/Riyadh',label:'Saudi Arabia time'}:{tz:'Africa/Johannesburg',label:'South Africa time'};
+}
+/* Same person (same ID number) twice = one line, with both certificate codes. */
+function buildReportData(list,ev){
+  const {tz,label}=rptTimeZone(ev);
+  const day=d=>new Intl.DateTimeFormat('en-GB',{timeZone:tz,day:'2-digit',month:'short',year:'numeric'}).format(d);
+  const time=d=>new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(d);
+  const notes=[];let fixedN=0,fixedTo='';
+  const sorted=[...list].sort((a,b)=>String(a.completed_at||'').localeCompare(String(b.completed_at||'')));
+  const people=new Map();
+  sorted.forEach((c,i)=>{
+    const typed=rptKey(c.company),dom=String(c.email||'').toLowerCase().split('@')[1]||'';
+    const fix=REPORT_COMPANY_FIX.find(f=>f.typed===typed&&(!f.domain||f.domain===dom));
+    const id=rptKey(c.id_number),k=id||'row'+i;
+    const name=(rptCap(c.full_name)+' '+rptCap(c.surname)).trim();
+    const p=people.get(k);
+    if(p){p.codes.push(c.cert_code);if(name.length>p.name.length)p.name=name;return;}
+    if(fix&&fix.domain){fixedN++;fixedTo=fix.use;}
+    const d=c.completed_at?new Date(c.completed_at):null;
+    people.set(k,{name,trade:rptTrade(c.trade||c.role),company:fix?fix.use:String(c.company||'').trim()||'Not stated',
+      id:id?(id.length>4?'••••'+id.slice(-4):id):'—',when:d,day:d?day(d):'—',time:d?time(d):'',codes:[c.cert_code]});
+  });
+  const all=[...people.values()];
+  // Group spelling variants: capitals, plurals and longer versions of the same name.
+  const keys=[...new Set(all.map(p=>rptKey(p.company).replace(/S$/,'')))].sort((a,b)=>a.length-b.length);
+  const root=k=>keys.find(r=>r.length>=8&&k.startsWith(r))||k;
+  const groups=new Map();
+  all.forEach(p=>{const k=root(rptKey(p.company).replace(/S$/,''));if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p);});
+  const companies=[...groups.values()].map(ps=>{
+    const names={};ps.forEach(p=>{names[p.company]=(names[p.company]||0)+1;});
+    // prefer a normally written name over ALL CAPITALS, then the shortest
+    const best=Object.keys(names).sort((a,b)=>(a===a.toUpperCase()&&a.length>5)-(b===b.toUpperCase()&&b.length>5)||(b.includes('&')-a.includes('&'))||a.length-b.length)[0];
+    let nm=best===best.toUpperCase()&&best.length>5?rptCap(best):best;
+    if(nm[0]) nm=nm.split(' ').map(w=>w[0]?w[0].toUpperCase()+w.slice(1):w).join(' ');
+    return {name:nm,people:ps.sort((a,b)=>a.name.localeCompare(b.name))};
+  }).sort((a,b)=>b.people.length-a.people.length||a.name.localeCompare(b.name));
+  const count=(f)=>{const m=new Map();all.forEach(p=>{const k=f(p);m.set(k,(m.get(k)||0)+1);});return [...m];};
+  const days=count(p=>p.day).sort((a,b)=>new Date(a[0])-new Date(b[0]));
+  const trades=count(p=>p.trade).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const repeat=all.filter(p=>p.codes.length>1).length;
+  notes.push('Inductions are completed individually, or as a group through a team representative. The safety video, all safety topics and the declaration must be completed before certificates are issued.');
+  if(repeat) notes.push(repeat+(repeat===1?' person':' people')+' completed the induction more than once. They are counted once, and all their certificate codes are shown.');
+  notes.push('Different spellings of the same company name have been grouped together.'+(fixedN?' '+fixedN+(fixedN===1?' person':' people')+' entered "Site Manager" as the company and '+(fixedN===1?'is':'are')+' listed under '+fixedTo+', based on the registered email address.':''));
+  notes.push('Dates are in '+label+'. ID numbers are partly hidden to protect personal information. Certificates can be checked at impi-inductions.netlify.app/verify.');
+  return {all,companies,days,trades,certs:list.length,notes,day,time,now:new Date()};
+}
+function rptLoadImage(url){
+  return new Promise(res=>{
+    if(!url) return res(null);
+    const t=setTimeout(()=>res(null),8000),img=new Image();img.crossOrigin='anonymous';
+    img.onload=()=>{clearTimeout(t);try{
+      const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+      const g=c.getContext('2d');g.drawImage(img,0,0);
+      // trim empty edges, and note whether it is a light logo (needs a dark background)
+      const px=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0,lum=0,n=0;
+      const solid=px[3]>250&&px[0]>245&&px[1]>245&&px[2]>245;
+      for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4;
+        if(px[i+3]<20||(solid&&px[i]>245&&px[i+1]>245&&px[i+2]>245)) continue;
+        if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;lum+=(px[i]+px[i+1]+px[i+2])/3;n++;}
+      if(!n) return res(null);
+      const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);
+      res({data:o.toDataURL('image/png'),ratio:o.width/o.height,light:lum/n>235});
+    }catch(e){res(null);}};
+    img.onerror=()=>{clearTimeout(t);res(null);};img.src=url;
+  });
+}
+async function makeInductionReport(list,ev,impiLogoUrl){
+  const D=buildReportData(list,ev);
+  const [impi,org,client]=await Promise.all([rptLoadImage(impiLogoUrl),rptLoadImage(ev.organiser_logo_url),rptLoadImage(ev.client_logo_url)]);
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4',compress:true});
+  const W=210,H=297,M=14,IN=W-2*M,NAVY=[13,33,80],RED=[200,20,30],YEL=[255,221,0],INK=[27,35,51],GREY=[100,110,130],LINE=[214,219,229],SOFT=[244,246,250];
+  const fill=c=>doc.setFillColor(...c),ink=c=>doc.setTextColor(...c),font=(s,b)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(s);};
+  // Text the PDF font cannot draw (Arabic, Hindi…) is drawn by the browser and placed as a picture.
+  const plain=s=>/^[\x20-\x7E\xA0-\xFF–—‘’“”•…]*$/.test(s);
+  function lines(s,w,size,b){
+    font(size,b);
+    if(plain(s)) return doc.splitTextToSize(s,w);
+    const g=document.createElement('canvas').getContext('2d');g.font=(b?'700 ':'400 ')+'100px Arial,sans-serif';
+    const out=[''];String(s).split(' ').forEach(x=>{const t=(out[out.length-1]+' '+x).trim();if(g.measureText(t).width/100*size*0.3528<=w||!out[out.length-1])out[out.length-1]=t;else out.push(x);});return out;
+  }
+  function put(s,x,y,size,b,c,opt){
+    font(size,b);ink(c);
+    if(plain(s)){doc.text(s,x,y,opt||{});return;}
+    const k=document.createElement('canvas'),g=k.getContext('2d'),f=(b?'700 ':'400 ')+'80px Arial,sans-serif';g.font=f;
+    k.width=Math.ceil(g.measureText(s).width)+8;k.height=120;g.font=f;g.fillStyle='rgb('+c.join(',')+')';g.fillText(s,4,85);
+    const u=size*0.3528/80;let px=x-4*u;if(opt&&opt.align==='right')px=x-k.width*u;if(opt&&opt.align==='center')px=x-k.width*u/2;
+    doc.addImage(k.toDataURL('image/png'),'PNG',px,y-85*u,k.width*u,k.height*u);
+  }
+  const logo=(L,x,y,maxW,maxH,right)=>{let h=maxH,w=h*L.ratio;if(w>maxW){w=maxW;h=w/L.ratio;}doc.addImage(L.data,'PNG',right?x-w:x,y+(maxH-h)/2,w,h);return w;};
+  const stripes=y=>{fill(YEL);doc.rect(0,y,W,1.6,'F');fill(RED);doc.rect(0,y+1.6,W,1.6,'F');};
+
+  /* page 1 heading */
+  fill(NAVY);doc.rect(0,0,W,50,'F');stripes(50);
+  if(org){if(org.light) logo(org,M,8,58,15);else{fill([255,255,255]);const h=15,w=Math.min(56,h*org.ratio);doc.roundedRect(M,6.5,w+5,h+3,2,2,'F');logo(org,M+2.5,8,56,15);}}
+  else put(ev.organiser||'',M,17,12,true,[255,255,255]);
+  if(client){
+    if(client.light) logo(client,W-M,8,50,15,true);
+    else{const w=Math.min(44,14*client.ratio);fill([255,255,255]);doc.roundedRect(W-M-w-6,6,w+6,19,2,2,'F');logo(client,W-M-3-w,8.5,44,14);}
+  }else if(ev.client_label) put(ev.client_label,W-M,18,17,true,[255,255,255],{align:'right'});
+  put('Safety Induction Report',M,36,21,true,[255,255,255]);
+  put(ev.name||'',M,43.5,11.5,true,YEL);
+
+  /* event details */
+  const range=(a,b)=>{const f=s=>new Date(s+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});return a?(b&&b!==a?f(a)+' to '+f(b):f(a)):'';};
+  let y=61;
+  const info=[['Venue',ev.venue],['Organiser',ev.organiser],['Build-up',range(ev.bu_start,ev.bu_end)],['Event dates',range(ev.ev_start,ev.ev_end)],
+    ['Report date',D.day(D.now)+' at '+D.time(D.now)],['Prepared by','IMPI RMS (Pty) Ltd']].filter(r=>r[1]);
+  const half=IN/2;
+  for(let i=0;i<info.length;i+=2){
+    let h=0;[info[i],info[i+1]].forEach((r,j)=>{if(!r)return;const x=M+j*half,ls=lines(r[1],half-31,9.5,false);put(r[0],x,y,9.5,true,NAVY);ls.forEach((l,n)=>put(l,x+25,y+n*4.4,9.5,false,INK));h=Math.max(h,ls.length*4.4);});
+    y+=h+2;
+  }
+  /* headline figures */
+  y+=1;const last=D.all.map(p=>p.when).filter(Boolean).sort((a,b)=>b-a)[0];
+  const tiles=[[String(D.all.length),'People inducted'],[String(D.companies.length),'Companies'],[String(D.certs),'Certificates issued'],[last?D.day(last).replace(/ \d{4}$/,''):'—','Latest induction']];
+  const tw=(IN-3*4)/4;
+  tiles.forEach((t,i)=>{const x=M+i*(tw+4);fill(SOFT);doc.roundedRect(x,y,tw,22,2,2,'F');fill(i===0?RED:NAVY);doc.rect(x,y+3,1.4,16,'F');put(t[0],x+tw/2,y+11.5,20,true,i===0?RED:NAVY,{align:'center'});put(t[1],x+tw/2,y+17.8,9,false,GREY,{align:'center'});});
+  y+=31;
+  const newPage=()=>{doc.addPage();fill(NAVY);doc.rect(0,0,W,15,'F');stripes(15);put('Safety Induction Report',M,9.6,11,true,[255,255,255]);put(ev.name||'',W-M,9.6,9.5,false,[228,234,246],{align:'right'});return 27;};
+  const head=(t,yy)=>{put(t,M,yy,12.5,true,RED);return yy+3;};
+  const need=h=>{if(y+h>H-27) y=newPage();};
+  const bars=(title,rows,label)=>{
+    need(20);y=head(title,y);const max=Math.max(...rows.map(r=>r[1])),nameW=68,barW=IN-nameW-24;
+    rows.forEach((r,i)=>{const ls=lines(r[0],nameW-4,9.5,false),h=Math.max(6.4,ls.length*4.3+2.1);need(h);
+      if(i%2===0){fill(SOFT);doc.rect(M,y,IN,h,'F');}
+      ls.forEach((l,n)=>put(l,M+2,y+4.4+n*4.3,9.5,false,INK));
+      fill(r[2]?[170,180,200]:NAVY);doc.rect(M+nameW,y+h/2-1.5,Math.max(1,barW*r[1]/max),3,'F');put(String(r[1]),W-M-2,y+h/2+1.2,9.5,true,INK,{align:'right'});y+=h;});
+    y+=8;
+  };
+  bars('People inducted by company',D.companies.map(c=>[c.name,c.people.length]));
+  bars('People inducted by day',D.days);
+  const top=D.trades.filter(t=>t[1]>1),rest=D.trades.filter(t=>t[1]===1).length;
+  if(top.length) bars('People inducted by trade or position',top.concat(rest?[['Other positions (one person each)',rest,true]]:[]));
+  /* register */
+  y=newPage();put('Register of inducted persons',M,y+1,14,true,RED);y+=7;
+  const cols=[['No.',10],['Name',62],['Trade or position',44],['ID (last 4)',21],['Completed',22],['Certificate',23]];
+  const colHead=()=>{fill(NAVY);doc.rect(M,y,IN,7,'F');let x=M;cols.forEach(c=>{put(c[0],x+1.8,y+4.8,8.8,true,[255,255,255]);x+=c[1];});y+=7;};
+  const band=(c,cont)=>{const ls=lines(c.name+(cont?' (continued)':''),IN-45,10.5,true),h=ls.length*4.6+3;fill([226,232,244]);doc.rect(M,y,IN,h,'F');fill(RED);doc.rect(M,y,1.4,h,'F');ls.forEach((l,i)=>put(l,M+4,y+5+i*4.6,10.5,true,NAVY));put(c.people.length+(c.people.length===1?' person':' people'),W-M-2,y+5,9,true,NAVY,{align:'right'});y+=h;};
+  colHead();let no=0;
+  D.companies.forEach((c,ci)=>{
+    if(y+22>H-24){y=newPage();colHead();}
+    band(c,false);
+    c.people.forEach((p,i)=>{
+      const cell=[[String(++no)],lines(p.name,cols[1][1]-3.5,9,true),lines(p.trade,cols[2][1]-3.5,9,false),[p.id],[p.day],p.codes];
+      const h=Math.max(...cell.map(l=>l.length))*4+2.6;
+      if(y+h>H-24){y=newPage();colHead();band(c,true);}
+      if(i%2){fill(SOFT);doc.rect(M,y,IN,h,'F');}
+      doc.setDrawColor(...LINE);doc.setLineWidth(.15);doc.line(M,y+h,W-M,y+h);
+      let x=M;cell.forEach((ls,k)=>{ls.forEach((l,n)=>put(l,x+1.8,y+4.4+n*4,k===4&&n===1?8:9,k===1,k===4&&n===1?GREY:INK));x+=cols[k][1];});y+=h;
+    });
+    y+=3;
+  });
+  need(10);put('End of register: '+D.all.length+' people',W/2,y+5,9,false,GREY,{align:'center'});y+=12;
+  /* notes */
+  const nl=D.notes.map(n=>lines(n,IN-12,9,false)),nh=nl.reduce((a,l)=>a+l.length*4.1+1.6,0)+10;
+  need(nh);fill([255,247,204]);doc.rect(M,y,IN,nh,'F');fill(YEL);doc.rect(M,y,1.6,nh,'F');put('Notes',M+5,y+6,10,true,INK);
+  let ny=y+11;nl.forEach(l=>{put('•',M+5,ny,9,false,INK);l.forEach((t,i)=>put(t,M+8.5,ny+i*4.1,9,false,INK));ny+=l.length*4.1+1.6;});
+
+
+  /* footer on every page */
+  const pages=doc.getNumberOfPages();
+  for(let i=1;i<=pages;i++){doc.setPage(i);doc.setDrawColor(...RED);doc.setLineWidth(.3);doc.line(M,H-19,W-M,H-19);
+    if(impi) logo(impi,M,H-17.5,30,13);
+    put('IMPI RMS (Pty) Ltd  |  10 Kosmos Crescent, Rynoue AH, Roodeplaat, Pretoria',W/2+4,H-13,7.8,false,GREY,{align:'center'});
+    put('+27 12 543 0640  |  info@impi-secure.co.za  |  www.impi-secure.co.za',W/2+4,H-9,7.8,false,GREY,{align:'center'});
+    put('Page '+i+' of '+pages,W-M,H-11,8.5,true,NAVY,{align:'right'});}
+  doc.setProperties({title:'Safety Induction Report - '+(ev.name||''),author:'IMPI RMS (Pty) Ltd'});
+  return doc;
+}
+async function exportReportPDF(btn){
+  if(!window.jspdf){showToast('PDF tool not loaded. Check your internet and refresh the page.','error');return;}
+  const search=document.getElementById('searchInput').value.toLowerCase();
+  let eventId=document.getElementById('eventFilter').value,list=allCompletions;
+  if(eventId) list=list.filter(c=>c.event_id===eventId);
+  if(search) list=list.filter(c=>[c.full_name,c.surname,c.company,c.email,c.id_number,c.role,c.cert_code].join(' ').toLowerCase().includes(search));
+  if(!list.length){showToast('No completions to report','error');return;}
+  const ids=[...new Set(list.map(c=>c.event_id))];
+  if(ids.length>1){showToast('Choose one event in the list first, then export the PDF','error');return;}
+  eventId=ids[0];
+  const ev=allEventsFull.find(e=>e.id===eventId)||{name:allEventsMap[eventId]||eventId};
+  const label=btn.textContent;btn.disabled=true;btn.textContent='Preparing…';
+  try{
+    const doc=await makeInductionReport(list,ev,await getAdminLogoPngDataUrl());
+    doc.save('Safety-Induction-Report_'+(ev.name||'event').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')+'_'+new Date().toISOString().split('T')[0]+'.pdf');
+  }catch(e){console.error('[exportReportPDF]',e);showToast('Could not make the PDF. Please try again.','error');}
+  finally{btn.disabled=false;btn.textContent=label;}
 }
 
 /* ── Attendance ── */
